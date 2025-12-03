@@ -1,19 +1,20 @@
 ﻿using MediatrExtentsion.Package2026.Definitions;
+using MediatrExtentsion.Package2026.Extensions;
 using System.Text.RegularExpressions;
 
 namespace MediatrExtentsion.Package2026.Models;
 
 public class CreateMessage
 {
-    public string InputFileName { get; set; }
-    public string FolderName { get; set; }
-    public FileNameInfo MessageName { get; set; }
-    public FileNameInfo MessageHandlerName { get; set; }
-    public FileNameInfo ResponseViewModelName { get; set; }
-    public FileNameInfo ValidationFileName { get; set; }
-    public FileNameInfo AutomapperFileName { get; set; }
+    public string? InputFileName { get; set; }
+    public string? FolderName { get; set; }
+    public FileNameInfo? MessageName { get; set; }
+    public FileNameInfo? MessageHandlerName { get; set; }
+    public FileNameInfo? ResponseViewModelName { get; set; }
+    public FileNameInfo? ValidationFileName { get; set; }
+    public FileNameInfo? AutomapperFileName { get; set; }
 
-    public string SuffixValue { get; set; }
+    public string? SuffixValue { get; set; }
 
 
     public MessageType MessageType { get; set; }
@@ -27,8 +28,8 @@ public class CreateMessage
     public bool OneFileStyle { get; set; }
     public bool OneClassStyle { get; set; }
 
-    public string UsingItems { get; set; }
-    public string ConstructorItems { get; set; }
+    public string? UsingItems { get; set; }
+    public string? ConstructorItems { get; set; }
 
     public bool ShouldCreateViewModel => ResponseType == ResponseType.NewItem;
 
@@ -39,7 +40,7 @@ public class CreateMessage
             var interfaceStr = MessageType == MessageType.Notification ? " : INotification" : " : IRequest";
             if (ResponseType != ResponseType.None)
             {
-                interfaceStr = $"{interfaceStr}<{ResponseViewModelName.Name}>";
+                interfaceStr = $"{interfaceStr}<{ResponseViewModelName?.Name}>";
             }
             return interfaceStr;
         }
@@ -58,12 +59,12 @@ public class CreateMessage
                 interfaceStr = MessageType == MessageType.Notification ? " : INotificationHandler" : " : IRequestHandler";
             }
 
-            interfaceStr = $"{interfaceStr}<{MessageName.Name}";
+            interfaceStr = $"{interfaceStr}<{MessageName?.Name}";
 
 
-            if (ResponseType != ResponseType.None && !string.IsNullOrWhiteSpace(ResponseViewModelName.Name))
+            if (ResponseType != ResponseType.None && !string.IsNullOrWhiteSpace(ResponseViewModelName?.Name))
             {
-                interfaceStr = $"{interfaceStr}, {ResponseViewModelName.Name}>";
+                interfaceStr = $"{interfaceStr}, {ResponseViewModelName?.Name}>";
             }
             else
             {
@@ -74,7 +75,7 @@ public class CreateMessage
         }
     }
 
-    public string ValidationInterface => $" : AbstractValidator<{MessageName.Name}>";
+    public string ValidationInterface => $" : AbstractValidator<{MessageName?.Name}>";
     public string AutoMapperInterface => " : Profile";
 
     public string HandlerHandleAcces
@@ -91,7 +92,7 @@ public class CreateMessage
         {
             if (ProcessingType == ProcessingType.Sync)
             {
-                return ResponseType == ResponseType.None ? "void" : ResponseViewModelName.Name;
+                return ResponseType == ResponseType.None ? "void" : ResponseViewModelName?.Name ?? "";
             }
             else
             {
@@ -100,7 +101,7 @@ public class CreateMessage
                     return "Task";
                 }
 
-                var rType = !string.IsNullOrWhiteSpace(ResponseViewModelName.Name) ? ResponseViewModelName.Name : "Unit";
+                var rType = !string.IsNullOrWhiteSpace(ResponseViewModelName?.Name) ? ResponseViewModelName?.Name : "Unit";
                 return "Task" + $"<{rType}>";
             }
         }
@@ -132,7 +133,7 @@ public class CreateMessage
     public string[] DefaultValidationImports => new string[] { "FluentValidation" };
     public string[] DefaultAutoMapperImports => new string[] { "AutoMapper" };
 
-    public IEnumerable<string> Imports
+    public IEnumerable<string>? Imports
     {
         get
         {
@@ -143,7 +144,7 @@ public class CreateMessage
         }
     }
 
-    public List<TypeNameModel> ConstructorParameters
+    public List<TypeNameModel>? ConstructorParameters
     {
         get
         {

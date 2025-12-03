@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.Extensibility;
 
-namespace MediatrExtentsion.Package2026
+namespace MediatrExtentsion.Package2026.Extensions
 {
     /// <summary>
     /// Extension entrypoint for the VisualStudio.Extensibility extension.

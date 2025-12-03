@@ -4,6 +4,7 @@
         <Identity Id="MediatrExtentsion.Package2026.b9457abd-3488-460d-b172-64efde6432a3" Version="1.0" Language="en-US" Publisher="Zmrbak" />
         <DisplayName>MediatrExtentsion.Package2026</DisplayName>
         <Description xml:space="preserve">The MediatR Extension contains customizable UI helps create messages for the MediatR C# library.</Description>
+        <MoreInfo>https://github.com/zmrbak/MediatrExtentsion.Package2026</MoreInfo>
         <License>Assets\License.txt</License>
         <ReleaseNotes>Assets\ReleaseNotes.txt</ReleaseNotes>
         <Icon>Assets\MediatR.ico</Icon>
