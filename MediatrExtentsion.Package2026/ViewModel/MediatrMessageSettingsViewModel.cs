@@ -41,7 +41,6 @@ public partial class MediatrMessageSettingsViewModel : ObservableObject
         UsingItems = string.Join(Environment.NewLine, settings.Imports);
         ConstructorItems = string.Join(Environment.NewLine, settings.ConstructorParameters.Select(x => $"{x.Type} {x.Name}"));
     }
-    public event PropertyChangedEventHandler PropertyChanged;
 
     private const string VIEW_MODEL = "ViewModel";
     public string DefaultViewModelName => GetViewModelName(InputFileName);
@@ -330,14 +329,6 @@ public partial class MediatrMessageSettingsViewModel : ObservableObject
     private string GetViewModelName(string input)
     {
         return $"{input}{VIEW_MODEL}";
-    }
-
-  
-
-    public void OnPropertyChanged([CallerMemberName] string property = "")
-    {
-        if (PropertyChanged != null)
-            PropertyChanged(this, new PropertyChangedEventArgs(property));
     }
 
     public CreateMessage GetCreateMessageModel()
