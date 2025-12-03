@@ -6,6 +6,7 @@ using MediatrExtentsion.Package2026.Extensions;
 using MediatrExtentsion.Package2026.Models;
 using MediatrExtentsion.Package2026.Services;
 using MediatrExtentsion.Package2026.View;
+using MediatrExtentsion.Package2026.ViewModel;
 using Microsoft;
 using Microsoft.Internal.VisualStudio.PlatformUI;
 using Microsoft.VisualStudio.Settings;
@@ -67,7 +68,7 @@ internal sealed class AddMediatRItemCommand
         // the UI thread.
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(package.DisposalToken);
 
-        OleMenuCommandService commandService = await package.GetServiceAsync(typeof(IMenuCommandService)) as OleMenuCommandService;
+        var commandService = await package.GetServiceAsync(typeof(IMenuCommandService)) as OleMenuCommandService;
         Instance = new AddMediatRItemCommand(package, commandService);
     }
 
@@ -80,8 +81,9 @@ internal sealed class AddMediatRItemCommand
     /// <param name="e">Event args.</param>
     private void Execute(object sender, EventArgs e)
     {
-        ThreadHelper.JoinableTaskFactory.RunAsync(
-            async () => {
+        _ = ThreadHelper.JoinableTaskFactory.RunAsync(
+            async () =>
+            {
                 try
                 {
                     await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
@@ -109,7 +111,10 @@ internal sealed class AddMediatRItemCommand
     private void CreateMessageBasedOnUserSettings(DteWrapper dteWrapper)
     {
         var storedSettings = mediatrSettingsStoreManager.GetAllSettingsByProject(dteWrapper.SelectedProject);
-        var messageSettingsWindow = new MediatrMessageSettingsWindow(storedSettings);
+        var vm=new MediatrMessageSettingsViewModel(storedSettings);
+        var messageSettingsWindow = new MediatrMessageSettingsWindow();
+        messageSettingsWindow.DataContext = vm;
+
         var windowResult = WindowHelper.ShowModal(messageSettingsWindow);
 
         if (WindowResultSucceeded(windowResult))
@@ -125,7 +130,7 @@ internal sealed class AddMediatRItemCommand
                 true
             );
 
-            var mediatRMessageCreateModel = messageSettingsWindow.GetCreateMessageModel();
+            var mediatRMessageCreateModel = vm.GetCreateMessageModel();
             CreateMediatrMessage(dteWrapper, mediatRMessageCreateModel);
             mediatrSettingsStoreManager.SaveUserSettigs(dteWrapper.SelectedProject, mediatRMessageCreateModel);
 
@@ -188,7 +193,7 @@ internal sealed class AddMediatRItemCommand
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         var requestProjectItem = projectItems.AddFromTemplate(classTemplate, $"{model.MessageName.FullName}");
-        (requestProjectItem.FileCodeModel as FileCodeModel2).AddNotExistingImports(model.DefaultRequestImports);
+        (requestProjectItem.FileCodeModel as FileCodeModel2)?.AddNotExistingImports(model.DefaultRequestImports);
 
         var codeClass = requestProjectItem.FindCodeClassByName(model.MessageName.Name);
         codeClass.Access = vsCMAccess.vsCMAccessPublic;
@@ -198,7 +203,7 @@ internal sealed class AddMediatRItemCommand
 
     private void CreateMessageRequestHandlerInNewFile(ProjectItems projectItems, CreateMessage model, string classTemplate)
     {
-        var handlerProjectItem = projectItems.AddFromTemplate(classTemplate, $"{model.MessageHandlerName.FullName}");
+        var handlerProjectItem = projectItems.AddFromTemplate(classTemplate, $"{model.MessageHandlerName?.FullName}");
         var handlerCodeClass = handlerProjectItem.FindCodeClassByName(model.MessageHandlerName.Name);
         handlerCodeClass.Access = vsCMAccess.vsCMAccessPublic;
         AdjustRequestHandler(handlerCodeClass, model);

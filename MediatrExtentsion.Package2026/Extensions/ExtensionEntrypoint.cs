@@ -10,7 +10,7 @@ namespace MediatrExtentsion.Package2026.Extensions
     internal class ExtensionEntrypoint : Extension
     {
         /// <inheritdoc />
-        public override ExtensionConfiguration ExtensionConfiguration => new()
+        public override ExtensionConfiguration ExtensionConfiguration => new ExtensionConfiguration
         {
             RequiresInProcessHosting = true,
         };
